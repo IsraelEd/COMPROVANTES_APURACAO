@@ -116,13 +116,10 @@ def extrair_nome_municipio(razao_social):
   return texto or 'SEM_NOME'
 
 
-def gerar_nome_comprovante(razao_social):
+def gerar_nome_comprovante(razao_social, mes):
   municipio = normalizar_para_nome_arquivo(extrair_nome_municipio(razao_social))
-  hoje = datetime.now()
-  mes_anterior = hoje.month - 1 if hoje.month > 1 else 12
-  ano_anterior = hoje.year if hoje.month > 1 else hoje.year - 1
-  mes_str = f"{mes_anterior:02d}"
-  return f"{mes_str}_ISS_{municipio}_{ano_anterior}_COMPROVANTE"
+  ano_atual = datetime.now().year
+  return f"{mes}_ISS_{municipio}_{ano_atual}_COMPROVANTE"
 
 
 def formatar_valor_para_nome(valor_raw):
@@ -189,6 +186,12 @@ with tab1:
     pdf_itau_files = st.file_uploader("2. PDFs Itaú (Opcional)", type=["pdf"], accept_multiple_files=True, key="itau_ext")
   with col2:
     pdf_bb_files = st.file_uploader("3. PDFs Banco do Brasil (Opcional)", type=["pdf"], accept_multiple_files=True, key="bb_ext")
+
+  mes_informado = st.selectbox(
+    "4. Mês dos comprovantes",
+    options=[f"{mes:02d}" for mes in range(1, 13)],
+    key="mes_comprovantes"
+  )
 
   if st.button("INICIAR EXTRAÇÃO", use_container_width=True, type="primary"):
       if not excel_file:
@@ -273,7 +276,7 @@ with tab1:
                       if eh_duplicado:
                         nome_final = f"COMPROVANTE DUPLICADO - {alvo['chave_agrupamento']} [Linha {alvo['linha_excel']}]"
                       else:
-                        nome_final = gerar_nome_comprovante(alvo["razao_social"]) if not alvo.get('valor_total') else gerar_nome_comprovante(alvo["razao_social"]) + f"_{alvo.get('valor_total')}"
+                        nome_final = gerar_nome_comprovante(alvo["razao_social"], mes_informado) if not alvo.get('valor_total') else gerar_nome_comprovante(alvo["razao_social"], mes_informado) + f"_{alvo.get('valor_total')}"
                       
                       nome_arquivo_zip = gerar_nome_unico(arquivos_gerados_nomes, nome_final)
                       
@@ -304,7 +307,7 @@ with tab1:
                       if eh_duplicado:
                         nome_final = f"COMPROVANTE DUPLICADO - {alvo['chave_agrupamento']} [Linha {alvo['linha_excel']}]"
                       else:
-                        nome_final = gerar_nome_comprovante(alvo["razao_social"]) if not alvo.get('valor_total') else gerar_nome_comprovante(alvo["razao_social"]) + f"_{alvo.get('valor_total')}"
+                        nome_final = gerar_nome_comprovante(alvo["razao_social"], mes_informado) if not alvo.get('valor_total') else gerar_nome_comprovante(alvo["razao_social"], mes_informado) + f"_{alvo.get('valor_total')}"
                       
                       nome_arquivo_zip = gerar_nome_unico(arquivos_gerados_nomes, nome_final)
                       
